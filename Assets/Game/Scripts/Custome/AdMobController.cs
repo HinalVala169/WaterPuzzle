@@ -365,9 +365,6 @@ public class AdMobController : MonoBehaviour
                 }
             }
         }
-
-        if (ResponsiveUIManager.Instance != null)
-            ResponsiveUIManager.Instance.FixSelectionLayout();
     }
 
     private void RestoreBottomPanels()

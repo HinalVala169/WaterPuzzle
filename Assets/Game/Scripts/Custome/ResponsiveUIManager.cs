@@ -344,11 +344,12 @@ public class ResponsiveUIManager : MonoBehaviour
                 continue;
             }
 
-            // Gameplay UICanvas BottomPanel: Restart, Active Undo / InactiveUndo, ActivePlus
+            // Gameplay UICanvas BottomPanel: Restart, Active Undo / InactiveUndo, ActivePlus / InactivePuls
             Transform restartTf = rt.Find("Restart");
             Transform undoActiveTf = rt.Find("Active Undo");
             Transform undoInactiveTf = rt.Find("InactiveUndo");
             Transform plusTf = rt.Find("ActivePlus");
+            Transform plusInactiveTf = rt.Find("InactivePuls") ?? rt.Find("InactivePlus");
 
             if (restartTf is RectTransform restartRt &&
                 undoActiveTf is RectTransform undoRt &&
@@ -362,6 +363,8 @@ public class ResponsiveUIManager : MonoBehaviour
                 if (undoInactiveTf is RectTransform undoInactRt)
                     ConfigureCenteredBottomButton(undoInactRt, new Vector2(0f, yPos), undoInactRt.sizeDelta);
                 ConfigureCenteredBottomButton(plusRt, new Vector2(spacing, yPos), plusRt.sizeDelta);
+                if (plusInactiveTf is RectTransform plusInactRt)
+                    ConfigureCenteredBottomButton(plusInactRt, new Vector2(spacing, yPos), plusRt.sizeDelta);
             }
         }
     }

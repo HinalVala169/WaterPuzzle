@@ -725,9 +725,6 @@ public class ThemeSelectionManager : MonoBehaviour
         coinsText.fontStyle = FontStyles.Bold;
         coinsText.color = Color.white;
         coinsText.alignment = TextAlignmentOptions.Center;
-
-        if (ResponsiveUIManager.Instance != null)
-            ResponsiveUIManager.Instance.ApplyResponsiveAdjustments(force: true);
     }
 
     private static Transform FindChildRecursive(Transform root, string targetName)

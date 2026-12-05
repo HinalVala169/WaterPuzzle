@@ -74,6 +74,29 @@ public class BottlesController : MonoBehaviour
             if (inactiveUndoImage != null)
                 inactiveUndoImage.color = inactiveUndoColor;
         }
+
+        SyncInactivePlusToActivePlus();
+    }
+
+    private void SyncInactivePlusToActivePlus()
+    {
+        if (ActivePlus == null || InactivePlus == null)
+            return;
+
+        if (InactivePlus.transform.parent != ActivePlus.transform.parent)
+            InactivePlus.transform.SetParent(ActivePlus.transform.parent, false);
+
+        RectTransform activeRt = ActivePlus.GetComponent<RectTransform>();
+        RectTransform inactiveRt = InactivePlus.GetComponent<RectTransform>();
+        if (activeRt != null && inactiveRt != null)
+        {
+            inactiveRt.anchorMin = activeRt.anchorMin;
+            inactiveRt.anchorMax = activeRt.anchorMax;
+            inactiveRt.pivot = activeRt.pivot;
+            inactiveRt.anchoredPosition = activeRt.anchoredPosition;
+            inactiveRt.sizeDelta = activeRt.sizeDelta;
+            inactiveRt.localScale = activeRt.localScale;
+        }
     }
 
     private void Start()
@@ -334,6 +357,7 @@ public class BottlesController : MonoBehaviour
 
             if (maxBottlesAmount == bottlesAmount)
             {
+                SyncInactivePlusToActivePlus();
                 ActivePlus.SetActive(false);
                 InactivePlus.SetActive(true);
             }
