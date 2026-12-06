@@ -11127,9 +11127,9 @@ MonoBehaviour:
   bottleTopOnSprite: {fileID: -1226966950048276644, guid: f0a13aaab2063904cb1110c081909403, type: 3}
   bottleTopOffSprite: {fileID: -7198103303244216230, guid: 7458ea0f8750eec46bf6db1dbf56db14, type: 3}
   languageButton: {fileID: 0}
-  supportEmail: support@example.com
-  privacyPolicyUrl: https://example.com/privacy
-  userRightsUrl: https://example.com/user-rights
+  supportEmail: playovagames@gmail.com
+  privacyPolicyUrl: https://playovagames-happywatersort-privacypolicy.vercel.app/
+  userRightsUrl: https://playovagames-happywatersort-privacypolicy.vercel.app/#user-rights
   feedbackWebhookUrl: https://formspree.io/f/xkjrqwqe
   googleFormEntryId: 
 --- !u!1 &632753267

@@ -37,9 +37,9 @@ public class UIController : MonoBehaviour
 
     [Header("Language & Links")]
     [SerializeField] private Button languageButton;
-    [SerializeField] private string supportEmail = "support@example.com";
-    [SerializeField] private string privacyPolicyUrl = "https://example.com/privacy";
-    [SerializeField] private string userRightsUrl = "https://example.com/user-rights";
+    [SerializeField] private string supportEmail = "playovagames@gmail.com";
+    [SerializeField] private string privacyPolicyUrl = "https://playovagames-happywatersort-privacypolicy.vercel.app/";
+    [SerializeField] private string userRightsUrl = "https://playovagames-happywatersort-privacypolicy.vercel.app/#user-rights";
 
     [Header("Feedback Backend (Formspree / Google Form)")]
     [Tooltip("Paste a Formspree URL (https://formspree.io/f/xxxx) or Google Form formResponse URL to receive feedback silently without opening an email app.")]
