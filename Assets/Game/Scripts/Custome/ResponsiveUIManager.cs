@@ -17,6 +17,7 @@ public class ResponsiveUIManager : MonoBehaviour
     private int lastScreenWidth = -1;
     private int lastScreenHeight = -1;
     private Rect lastSafeArea = Rect.zero;
+    private bool lastSelectionCanvasEnabled;
     private float baseCameraOrthoSize = -1f;
     private Camera trackedCamera;
 
@@ -65,16 +66,26 @@ public class ResponsiveUIManager : MonoBehaviour
         originalAnchoredPos.Clear();
         trackedCamera = null;
         baseCameraOrthoSize = -1f;
+        lastSelectionCanvasEnabled = false;
         ApplyResponsiveAdjustments(force: true);
     }
 
     private void Update()
     {
+        Canvas selCanvas = FindSelectionCanvas();
+        bool selEnabled = selCanvas != null && selCanvas.isActiveAndEnabled;
+
         if (Screen.width != lastScreenWidth ||
             Screen.height != lastScreenHeight ||
-            Screen.safeArea != lastSafeArea)
+            Screen.safeArea != lastSafeArea ||
+            (selEnabled && !lastSelectionCanvasEnabled))
         {
+            lastSelectionCanvasEnabled = selEnabled;
             ApplyResponsiveAdjustments(force: false);
+        }
+        else
+        {
+            lastSelectionCanvasEnabled = selEnabled;
         }
     }
 
@@ -328,7 +339,9 @@ public class ResponsiveUIManager : MonoBehaviour
                 rt.sizeDelta = size;
             }
 
-            float panelW = rt.rect.width > 0f ? rt.rect.width : 1080f;
+            Canvas rootCanvas = rt.GetComponentInParent<Canvas>();
+            float panelScale = GetEffectiveScaleFactor(rootCanvas);
+            float panelW = rt.rect.width > 0f ? rt.rect.width : (Screen.width / panelScale);
 
             // SelectionCanvas BottomPanel: ADBTN & ADBTN (1)
             Transform adBtn1Tf = rt.Find("ADBTN");
@@ -379,17 +392,41 @@ public class ResponsiveUIManager : MonoBehaviour
         rt.sizeDelta = sizeDelta;
     }
 
-    public void FixSelectionLayout()
+    private static Canvas FindSelectionCanvas()
     {
-        Canvas selCanvas = null;
         foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (c != null && c.gameObject.name.Equals("SelectionCanvas", StringComparison.Ordinal))
-            {
-                selCanvas = c;
-                break;
-            }
+                return c;
         }
+        return null;
+    }
+
+    public static float GetEffectiveScaleFactor(Canvas canvas)
+    {
+        if (canvas == null) return 1f;
+        if (canvas.isActiveAndEnabled && canvas.scaleFactor > 0f)
+            return canvas.scaleFactor;
+
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
+            scaler.referenceResolution.x > 0f && scaler.referenceResolution.y > 0f &&
+            Screen.width > 0 && Screen.height > 0)
+        {
+            float logWidth = Mathf.Log(Screen.width / scaler.referenceResolution.x, 2f);
+            float logHeight = Mathf.Log(Screen.height / scaler.referenceResolution.y, 2f);
+            float logWeightedAverage = Mathf.Lerp(logWidth, logHeight, scaler.matchWidthOrHeight);
+            float computed = Mathf.Pow(2f, logWeightedAverage);
+            if (computed > 0f)
+                return computed;
+        }
+
+        return canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+    }
+
+    public void FixSelectionLayout()
+    {
+        Canvas selCanvas = FindSelectionCanvas();
         if (selCanvas == null) return;
 
         Transform imageTf = selCanvas.transform.Find("Image");
@@ -406,11 +443,15 @@ public class ResponsiveUIManager : MonoBehaviour
         if (themePanelRt.parent != imageTf)
             themePanelRt.SetParent(imageTf, false);
 
-        float scale = (selCanvas != null && selCanvas.scaleFactor > 0f) ? selCanvas.scaleFactor : 1f;
+        // Keep middle content behind BottomPanel and ThemePanel in sibling order
+        if (middleRt.GetSiblingIndex() > bottomRt.GetSiblingIndex())
+            middleRt.SetSiblingIndex(bottomRt.GetSiblingIndex());
+
+        float scale = GetEffectiveScaleFactor(selCanvas);
         float topPixels = Mathf.Max(0f, Screen.height - (Screen.safeArea.y + Screen.safeArea.height));
         float topUnits = topPixels / scale;
 
-        float parentW = imageRt.rect.width > 0f ? imageRt.rect.width : 1080f;
+        float parentW = imageRt.rect.width > 0f ? imageRt.rect.width : (Screen.width / scale);
         themePanelRt.anchorMin = new Vector2(0.5f, 1f);
         themePanelRt.anchorMax = new Vector2(0.5f, 1f);
         themePanelRt.pivot = new Vector2(0.5f, 1f);
@@ -423,6 +464,12 @@ public class ResponsiveUIManager : MonoBehaviour
         {
             float adTop = bottomRt.anchoredPosition.y + (bottomRt.sizeDelta.y * 0.5f) + adBtn.anchoredPosition.y + (adBtn.sizeDelta.y * 0.5f);
             bottomPanelTop = Mathf.Max(bottomPanelTop, adTop);
+        }
+        RectTransform adBtn2 = bottomRt.Find("ADBTN (1)") as RectTransform;
+        if (adBtn2 != null)
+        {
+            float ad2Top = bottomRt.anchoredPosition.y + (bottomRt.sizeDelta.y * 0.5f) + adBtn2.anchoredPosition.y + (adBtn2.sizeDelta.y * 0.5f);
+            bottomPanelTop = Mathf.Max(bottomPanelTop, ad2Top);
         }
 
         middleRt.anchorMin = Vector2.zero;
@@ -454,7 +501,7 @@ public class ResponsiveUIManager : MonoBehaviour
                 canvas.renderMode != RenderMode.ScreenSpaceCamera)
                 continue;
 
-            float scale = canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            float scale = GetEffectiveScaleFactor(canvas);
             float topUnits = topPixels / scale;
             float bottomUnits = bottomPixels / scale;
             float leftUnits = leftPixels / scale;

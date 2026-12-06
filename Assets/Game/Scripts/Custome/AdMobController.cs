@@ -333,7 +333,7 @@ public class AdMobController : MonoBehaviour
                 originalBottomPanelY[rt] = rt.anchoredPosition.y;
 
             Canvas rootCanvas = rt.GetComponentInParent<Canvas>();
-            float scale = (rootCanvas != null && rootCanvas.scaleFactor > 0f) ? rootCanvas.scaleFactor : 1f;
+            float scale = ResponsiveUIManager.GetEffectiveScaleFactor(rootCanvas);
             float offsetInCanvas = (effectiveBannerPixels / scale) + 12f;
 
             Vector2 pos = rt.anchoredPosition;
@@ -365,6 +365,9 @@ public class AdMobController : MonoBehaviour
                 }
             }
         }
+
+        if (ResponsiveUIManager.Instance != null)
+            ResponsiveUIManager.Instance.FixSelectionLayout();
     }
 
     private void RestoreBottomPanels()
@@ -387,6 +390,9 @@ public class AdMobController : MonoBehaviour
         }
         originalMiddlePos.Clear();
         originalMiddleSize.Clear();
+
+        if (ResponsiveUIManager.Instance != null)
+            ResponsiveUIManager.Instance.FixSelectionLayout();
     }
 
     private void HandleNoAdsChanged()

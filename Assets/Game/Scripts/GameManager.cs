@@ -32,19 +32,7 @@ public class GameManager : MonoBehaviour
 
             if (Camera.main != null)
             {
-                float screenAspect = (float)Screen.height / Mathf.Max(1, Screen.width);
-                if (screenAspect > 2.222f)//proporção de 9:20
-                {
-                    Camera.main.aspect = 9f / 20f;
-                }
-                else if (screenAspect > 2f)//proporção de 9:18
-                {
-                    Camera.main.aspect = 9f / 18f;
-                }
-                else//proporção de 9/16 -- 1.777
-                {
-                    Camera.main.aspect = 9f / 16f;
-                }
+                Camera.main.ResetAspect();
             }
         }
 
